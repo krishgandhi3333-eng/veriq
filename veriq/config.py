@@ -14,7 +14,7 @@ MODEL_INFO = {
     "Training data": "FaceForensics++ (c23), trained by the DeepfakeBench authors, not by VERIQ",
     "Licence": "CC BY-NC 4.0, non-commercial use only",
     "Source": "https://github.com/SCLBD/DeepfakeBench",
-    "Face detector": "OpenCV Haar cascade (no landmark alignment)",
+    "Face detector": "OpenCV YuNet, MIT licence (no landmark alignment)",
 }
 
 LIMITATIONS = [

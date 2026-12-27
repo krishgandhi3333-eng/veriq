@@ -1,16 +1,28 @@
-"""Find the largest face in a frame and crop it (OpenCV built-in detector)."""
+"""Find the largest face in a frame (OpenCV YuNet, MIT licence) and crop it."""
+from pathlib import Path
+
 import cv2
 
-_detector = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+MODEL = Path(__file__).parent / "models" / "face_detection_yunet_2023mar.onnx"
+DETECT_SIDE = 640  # detect on a smaller copy to save time
+MIN_CONFIDENCE = 0.8
+
+_detector = cv2.FaceDetectorYN.create(str(MODEL), "", (320, 320), MIN_CONFIDENCE)
 
 
 def detect_largest_face(frame):
     """Return (x, y, w, h) of the largest face, or None if no face is found."""
-    gray = cv2.equalizeHist(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
-    faces = _detector.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(60, 60))
-    if len(faces) == 0:
+    scale = min(1.0, DETECT_SIDE / max(frame.shape[:2]))
+    small = frame if scale == 1 else cv2.resize(frame, None, fx=scale, fy=scale,
+                                                interpolation=cv2.INTER_AREA)
+    _detector.setInputSize((small.shape[1], small.shape[0]))
+    _, faces = _detector.detect(small)
+    if faces is None:
         return None
-    return tuple(int(v) for v in max(faces, key=lambda f: f[2] * f[3]))
+    x, y, w, h = max(faces, key=lambda f: f[2] * f[3])[:4] / scale
+    if min(w, h) < 40:
+        return None
+    return int(round(x)), int(round(y)), int(round(w)), int(round(h))
 
 
 def crop_face(frame, box, scale=1.3, size=256):

@@ -60,4 +60,5 @@ No accuracy metrics are claimed.
 ## Licence and attribution
 Detector weights and the adapted `veriq/xception.py` come from
 [DeepfakeBench](https://github.com/SCLBD/DeepfakeBench) (CUHK-Shenzhen), CC BY-NC 4.0:
-non-commercial use only. The weights were trained on FaceForensics++ by the DeepfakeBench authors.
+non-commercial use only. Face detection uses
+[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), MIT licence. The weights were trained on FaceForensics++ by the DeepfakeBench authors.

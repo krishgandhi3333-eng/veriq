@@ -5,19 +5,9 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from veriq.faces import crop_face, detect_largest_face
+from veriq.faces import crop_face, detect_largest_face as find_face
 from veriq.spatial import predict_with_features
 from veriq.video import sample_frames
-
-DETECT_SIDE = 640  # detect faces on a smaller copy to save time
-
-
-def find_face(frame):
-    scale = min(1.0, DETECT_SIDE / max(frame.shape[:2]))
-    small = frame if scale == 1 else cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-    box = detect_largest_face(small)
-    return None if box is None else tuple(int(round(v / scale)) for v in box)
-
 
 def smooth_boxes(boxes, radius=2):
     """Median of neighbouring boxes to remove detector jitter.
