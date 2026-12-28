@@ -10,7 +10,7 @@ from pathlib import Path
 import streamlit as st
 import torch
 
-from veriq import charts, config, fusion, media, pipeline, report, stress, temporal
+from veriq import charts, config, explain, fusion, media, pipeline, report, stress, temporal
 from veriq.spatial import load_model
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -64,6 +64,15 @@ def verdict_panel(r):
     st.markdown(f"<div class='verdict' style='border-color:{colour}'><div class='eyebrow'>Assessment for "
                 f"{escape(r['meta']['filename'])}</div><h2 style='color:{colour}'>{r['verdict']}</h2></div>",
                 unsafe_allow_html=True)
+    meaning, action = explain.summary(r["verdict"], r["intervals"])
+    with st.container(border=True):
+        st.markdown(f"**What this means:** {meaning}")
+        st.markdown(f"**What to do next:** {action}")
+    warnings = explain.quality_warnings(r["meta"], r["table"])
+    if warnings:
+        st.warning("**Video quality: treat the scores with extra caution.**\n\n"
+                   + "\n".join(f"- {w}" for w in warnings))
+    st.markdown("**Why this result**")
     for reason in r["reasons"]:
         st.markdown(f"- {reason}")
 

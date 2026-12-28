@@ -10,7 +10,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from veriq import config
+from veriq import config, explain
 
 CSV_COLUMNS = ["frame_index", "time_sec", "face_found", "score", "smoothed",
                "feature_change", "unusual_change"]
@@ -57,6 +57,11 @@ def pdf_report(result):
              p(f"Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC. Prototype output, not a certified forensic finding."),
              p("Assessment", head), p(result["verdict"], styles["Heading3"])]
     story += [p("- " + r) for r in result["reasons"]]
+    meaning, action = explain.summary(result["verdict"], intervals)
+    story += [p("What this means: " + meaning), p("What to do next: " + action)]
+    warnings = explain.quality_warnings(meta, table)
+    if warnings:
+        story += [p("Video quality warnings", head)] + [p("- " + w) for w in warnings]
 
     story += [p("Video metadata", head),
               grid([[k, v if v is not None else "unknown"] for k, v in meta.items()], [50, 120], False),
