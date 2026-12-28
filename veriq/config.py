@@ -11,7 +11,7 @@ MAX_UPLOAD_MB = 100
 
 MODEL_INFO = {
     "Model": "Xception frame classifier (DeepfakeBench release v1.0.1)",
-    "Training data": "FaceForensics++ (c23), trained by the DeepfakeBench authors, not by VERIQ",
+    "Training data": "FaceForensics++ (c23), pretrained weights from DeepfakeBench",
     "Licence": "CC BY-NC 4.0, non-commercial use only",
     "Source": "https://github.com/SCLBD/DeepfakeBench",
     "Face detector": "OpenCV YuNet, MIT licence (no landmark alignment)",

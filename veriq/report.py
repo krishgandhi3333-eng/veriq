@@ -127,5 +127,5 @@ def pdf_report(result):
 
 def footer(canvas, doc):
     canvas.setFont("Helvetica", 8)
-    canvas.drawString(20 * mm, 10 * mm, "VERIQ prototype. Detector: DeepfakeBench Xception, CC BY-NC 4.0.")
+    canvas.drawString(20 * mm, 10 * mm, "VERIQ forensic report. Prototype, not a certified forensic tool.")
     canvas.drawRightString(190 * mm, 10 * mm, f"Page {doc.page}")

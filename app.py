@@ -4,13 +4,12 @@ import shutil
 import tempfile
 import threading
 import time
-from html import escape
 from pathlib import Path
 
 import streamlit as st
 import torch
 
-from veriq import charts, config, explain, fusion, media, pipeline, report, stress, temporal
+from veriq import charts, config, explain, fusion, media, pipeline, report, stress, style, temporal
 from veriq.spatial import load_model
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -18,16 +17,7 @@ log = logging.getLogger("veriq")
 
 st.set_page_config(page_title="VERIQ", page_icon=":material/policy:", layout="wide")
 
-st.markdown("""<style>
-.stApp {background: radial-gradient(1200px 500px at 70% -10%, #10213f 0%, #070b14 60%);}
-[data-testid="stSidebar"] {background:#0a101d; border-right:1px solid #1b2740;}
-[data-testid="stMetric"] {background:#0d1526; border:1px solid #1b2740; border-radius:14px; padding:14px 16px;}
-.brand {font-size:1.6rem; font-weight:800; letter-spacing:.2em; color:#fff;}
-.tag {color:#7ea6ff; font-size:.82rem; margin-bottom:1.2rem;}
-.verdict {border-radius:16px; padding:22px 26px; border:1px solid; margin-bottom:14px; background:#0d1526;}
-.verdict h2 {margin:0; padding:0; font-size:1.5rem; letter-spacing:.04em;}
-.eyebrow {color:#8b9ab8; font-size:.72rem; letter-spacing:.18em; text-transform:uppercase;}
-</style>""", unsafe_allow_html=True)
+st.markdown(style.CSS, unsafe_allow_html=True)
 
 VERDICT_COLOURS = {fusion.SUSPICIOUS: "#f59e0b", fusion.NO_SIGNAL: "#3b82f6", fusion.INCONCLUSIVE: "#94a3b8"}
 
@@ -61,13 +51,10 @@ def need_result():
 
 def verdict_panel(r):
     colour = VERDICT_COLOURS[r["verdict"]]
-    st.markdown(f"<div class='verdict' style='border-color:{colour}'><div class='eyebrow'>Assessment for "
-                f"{escape(r['meta']['filename'])}</div><h2 style='color:{colour}'>{r['verdict']}</h2></div>",
-                unsafe_allow_html=True)
+    st.markdown(style.verdict(r["verdict"], r["meta"]["filename"], colour), unsafe_allow_html=True)
     meaning, action = explain.summary(r["verdict"], r["intervals"])
-    with st.container(border=True):
-        st.markdown(f"**What this means:** {meaning}")
-        st.markdown(f"**What to do next:** {action}")
+    st.markdown(style.cards([("SUMMARY", "What this means", meaning), ("NEXT STEP", "What to do next", action)]),
+                unsafe_allow_html=True)
     warnings = explain.quality_warnings(r["meta"], r["table"])
     if warnings:
         st.warning("**Video quality: treat the scores with extra caution.**\n\n"
@@ -148,20 +135,25 @@ def run_analysis(upload, max_frames, do_stress):
 
 
 def page_overview():
-    heading("Forensic overview", "Don't Just Detect the Fake. Verify the Evidence.")
     r = result()
     if r is None:
-        cols = st.columns(3)
-        for col, (title, text) in zip(cols, [
-                ("Frame evidence", "A pretrained Xception detector scores each detected face."),
-                ("Temporal check", "Scores and visual features are compared over time."),
-                ("Stress test", "The same detector is re-run under five distortions.")]):
-            with col.container(border=True):
-                st.subheader(title)
-                st.write(text)
+        st.markdown(style.HERO, unsafe_allow_html=True)
         st.page_link(PAGES["analyse"], label="Analyse a video", icon=":material/upload:")
+        st.subheader("How it works")
+        st.markdown(style.cards([
+            ("STEP 01", "Frame evidence", "A pretrained Xception detector scores each detected face."),
+            ("STEP 02", "Temporal check", "Scores and visual features are compared over time."),
+            ("STEP 03", "Stress test", "The same detector is re-run under five distortions.")]),
+            unsafe_allow_html=True)
+        st.subheader("Possible assessments")
+        st.markdown(style.cards([
+            ("OUTCOME", fusion.SUSPICIOUS, "Elevated scores persisted across consecutive frames. Review them."),
+            ("OUTCOME", fusion.NO_SIGNAL, "The rules found no strong signal. This does not show authenticity."),
+            ("OUTCOME", fusion.INCONCLUSIVE, "The evidence is too weak or unstable to lean either way.")]),
+            unsafe_allow_html=True)
         st.warning("Prototype for investigation support. It cannot prove that a video is real or fake.")
         return
+    heading("Forensic overview", "Don't Just Detect the Fake. Verify the Evidence.")
     verdict_panel(r)
     faces = r["table"][r["table"].face_found]
     a, b, c, d = st.columns(4)
@@ -375,8 +367,7 @@ PAGES = {
 }
 
 with st.sidebar:
-    st.markdown("<div class='brand'>VERIQ</div><div class='tag'>Don't Just Detect the Fake. "
-                "Verify the Evidence.</div>", unsafe_allow_html=True)
+    st.markdown(style.BRAND, unsafe_allow_html=True)
 current = st.navigation(list(PAGES.values()), position="hidden")
 with st.sidebar:
     for item in PAGES.values():
